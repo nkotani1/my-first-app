@@ -187,18 +187,63 @@ function update() {
 
 function drawSky() {
   const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, "#70c7ee");
-  gradient.addColorStop(1, "#dff4ff");
+  gradient.addColorStop(0, "#090d2e");
+  gradient.addColorStop(0.55, "#19145c");
+  gradient.addColorStop(1, "#f05b87");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-  for (let i = 0; i < 7; i += 1) {
-    const x = i * 360 - (cameraX * 0.25) % 360;
+  for (let i = 0; i < 70; i += 1) {
+    const x = (i * 137 - cameraX * 0.08) % (canvas.width + 80);
+    const y = 18 + (i * 67) % 280;
+    const size = i % 9 === 0 ? 2 : 1;
+    ctx.fillStyle = i % 9 === 0 ? "rgba(157, 224, 255, 0.9)" : "rgba(255, 255, 255, 0.65)";
+    ctx.fillRect(x < 0 ? x + canvas.width + 80 : x, y, size, size);
+  }
+
+  ctx.fillStyle = "rgba(255, 188, 112, 0.16)";
+  ctx.beginPath();
+  ctx.arc(760 - cameraX * 0.04, 118, 92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffd0a1";
+  ctx.beginPath();
+  ctx.arc(760 - cameraX * 0.04, 118, 55, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(12, 15, 53, 0.42)";
+  ctx.beginPath();
+  ctx.moveTo(0, 430);
+  for (let i = 0; i <= 12; i += 1) {
+    const x = i * 100 - (cameraX * 0.12) % 100;
+    const peak = i % 2 === 0 ? 315 : 350;
+    ctx.lineTo(x, peak);
+    ctx.lineTo(x + 100, 430);
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(0, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(12, 15, 53, 0.72)";
+  ctx.beginPath();
+  ctx.moveTo(0, 390);
+  for (let i = 0; i <= 8; i += 1) {
+    const x = i * 160 - (cameraX * 0.22) % 160;
+    ctx.lineTo(x, 330 + (i % 3) * 18);
+    ctx.lineTo(x + 80, 390);
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(0, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.38)";
+  for (let i = 0; i < 5; i += 1) {
+    const x = i * 260 - (cameraX * 0.25) % 260;
     ctx.beginPath();
-    ctx.arc(x, 95 + (i % 2) * 45, 35, 0, Math.PI * 2);
-    ctx.arc(x + 38, 95 + (i % 2) * 45, 48, 0, Math.PI * 2);
-    ctx.arc(x + 82, 95 + (i % 2) * 45, 32, 0, Math.PI * 2);
+    ctx.arc(x, 155 + (i % 2) * 35, 24, 0, Math.PI * 2);
+    ctx.arc(x + 28, 155 + (i % 2) * 35, 32, 0, Math.PI * 2);
+    ctx.arc(x + 62, 155 + (i % 2) * 35, 22, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -208,54 +253,106 @@ function drawWorld() {
   ctx.translate(-cameraX, 0);
 
   for (const platform of platforms) {
-    ctx.fillStyle = "#5d4037";
+    ctx.fillStyle = "#17172f";
     ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
-    ctx.fillStyle = "#55b94d";
-    ctx.fillRect(platform.x, platform.y, platform.width, 12);
-    ctx.fillStyle = "#78d66e";
-    ctx.fillRect(platform.x, platform.y, platform.width, 5);
+    ctx.fillStyle = "#24245e";
+    ctx.fillRect(platform.x + 8, platform.y + 14, Math.max(0, platform.width - 16), platform.height - 14);
+    ctx.fillStyle = "#32d6c7";
+    ctx.fillRect(platform.x, platform.y, platform.width, 8);
+    ctx.fillStyle = "#a3fff4";
+    ctx.fillRect(platform.x, platform.y, platform.width, 2);
+    ctx.fillStyle = "rgba(87, 95, 185, 0.7)";
+    for (let x = platform.x + 20; x < platform.x + platform.width; x += 38) {
+      ctx.fillRect(x, platform.y + 28, 18, 3);
+    }
   }
 
   for (const coin of coins) {
     if (!coin.collected) {
-      ctx.fillStyle = "#ffd43b";
+      ctx.save();
+      ctx.shadowColor = "#ffe66d";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#ffe66d";
       ctx.beginPath();
       ctx.arc(coin.x, coin.y, 12, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#d89b00";
-      ctx.lineWidth = 3;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ff9f1c";
+      ctx.lineWidth = 4;
       ctx.stroke();
+      ctx.fillStyle = "#fff8c7";
+      ctx.beginPath();
+      ctx.arc(coin.x - 3, coin.y - 4, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 
   for (const enemy of enemies) {
-    ctx.fillStyle = "#7b2cbf";
-    ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
-    ctx.fillStyle = "#e0aaff";
-    ctx.fillRect(enemy.x + 7, enemy.y + 10, 8, 8);
-    ctx.fillRect(enemy.x + 27, enemy.y + 10, 8, 8);
-    ctx.fillStyle = "#3c096c";
-    ctx.fillRect(enemy.x + 10, enemy.y + 36, 22, 5);
+    ctx.save();
+    ctx.shadowColor = "#ff315f";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#ff315f";
+    ctx.beginPath();
+    ctx.moveTo(enemy.x + 6, enemy.y);
+    ctx.lineTo(enemy.x + enemy.width - 6, enemy.y);
+    ctx.lineTo(enemy.x + enemy.width, enemy.y + 14);
+    ctx.lineTo(enemy.x + enemy.width - 5, enemy.y + enemy.height);
+    ctx.lineTo(enemy.x + 5, enemy.y + enemy.height);
+    ctx.lineTo(enemy.x, enemy.y + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#261b52";
+    ctx.fillRect(enemy.x + 7, enemy.y + 12, enemy.width - 14, 16);
+    ctx.fillStyle = "#fff1b8";
+    ctx.fillRect(enemy.x + 11, enemy.y + 17, 7, 5);
+    ctx.fillRect(enemy.x + enemy.width - 18, enemy.y + 17, 7, 5);
+    ctx.fillStyle = "#b70c40";
+    ctx.fillRect(enemy.x + 9, enemy.y + enemy.height - 7, 24, 4);
+    ctx.restore();
   }
 
-  ctx.fillStyle = "#ef476f";
+  ctx.save();
+  ctx.shadowColor = "#7df9ff";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = "#151b48";
   ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
-  ctx.fillStyle = "#ffd166";
+  ctx.strokeStyle = "#7df9ff";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(goal.x + 6, goal.y + 6, goal.width - 12, goal.height - 6);
+  ctx.fillStyle = "#7df9ff";
   ctx.beginPath();
-  ctx.moveTo(goal.x + goal.width, goal.y);
-  ctx.lineTo(goal.x + goal.width + 70, goal.y + 20);
-  ctx.lineTo(goal.x + goal.width, goal.y + 40);
-  ctx.closePath();
+  ctx.arc(goal.x + goal.width / 2, goal.y + 42, 13, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
 
   if (invincibleTimer === 0 || Math.floor(invincibleTimer / 6) % 2 === 0) {
-    ctx.fillStyle = "#2563eb";
-    ctx.fillRect(player.x, player.y, player.width, player.height);
-    ctx.fillStyle = "#93c5fd";
-    ctx.fillRect(player.x + 6, player.y + 8, 26, 12);
-    ctx.fillStyle = "#17213a";
+    ctx.save();
+    ctx.shadowColor = "#47d7ff";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#1677ff";
+    ctx.beginPath();
+    ctx.moveTo(player.x + 5, player.y + 8);
+    ctx.lineTo(player.x + player.width - 5, player.y + 8);
+    ctx.lineTo(player.x + player.width, player.y + player.height - 10);
+    ctx.lineTo(player.x + 25, player.y + player.height);
+    ctx.lineTo(player.x + 13, player.y + player.height);
+    ctx.lineTo(player.x, player.y + player.height - 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#b9efff";
+    ctx.fillRect(player.x + 6, player.y + 12, 26, 11);
+    ctx.fillStyle = "#09162d";
     const eyeX = player.facing === 1 ? player.x + 25 : player.x + 9;
-    ctx.fillRect(eyeX, player.y + 10, 5, 5);
+    ctx.fillRect(eyeX, player.y + 15, 5, 5);
+    ctx.fillStyle = "#ffcc66";
+    ctx.fillRect(player.x + 7, player.y + 31, 24, 4);
+    ctx.fillStyle = "#0b1d3a";
+    ctx.fillRect(player.x + 5, player.y + player.height - 5, 10, 5);
+    ctx.fillRect(player.x + 23, player.y + player.height - 5, 10, 5);
+    ctx.restore();
   }
 
   ctx.restore();
